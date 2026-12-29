@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import type { GalleryPhoto } from "@/types";
 import { StaggerContainer, StaggerItem } from "@/components/ui/AnimatedSection";
 import { getIconPath } from "@/lib/icons";
@@ -39,10 +40,16 @@ export default function GaleriClient({
               onClick={() => openLightbox(index)}
               className="relative aspect-square bg-gray-200 rounded-lg overflow-hidden hover:opacity-80 transition-opacity w-full"
             >
-              <img
-                src={photo.youtube_id ? getYouTubeThumbnailUrl(photo.youtube_id) : getImageUrl(photo.filename)}
+              <Image
+                src={
+                  photo.youtube_id
+                    ? getYouTubeThumbnailUrl(photo.youtube_id)
+                    : getImageUrl(photo.filename)
+                }
                 alt={photo.title || ""}
-                className="w-full h-full object-cover"
+                fill
+                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                className="object-cover"
               />
               {photo.youtube_id && (
                 <span className="absolute inset-0 flex items-center justify-center bg-black/30">
@@ -103,12 +110,18 @@ export default function GaleriClient({
               </div>
             </div>
           ) : (
-            <img
-              src={getImageUrl(photos[lightboxIndex].filename)}
-              alt={photos[lightboxIndex].title || ""}
-              className="max-w-[90vw] max-h-[85vh] object-contain"
+            <div
+              className="relative w-[90vw] h-[85vh]"
               onClick={(e) => e.stopPropagation()}
-            />
+            >
+              <Image
+                src={getImageUrl(photos[lightboxIndex].filename)}
+                alt={photos[lightboxIndex].title || ""}
+                fill
+                sizes="90vw"
+                className="object-contain"
+              />
+            </div>
           )}
 
           {lightboxIndex < photos.length - 1 && (

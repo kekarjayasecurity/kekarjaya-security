@@ -3,6 +3,16 @@ import { query } from "@/lib/db";
 import type { GalleryPhoto, GalleryCategory } from "@/types";
 
 export const revalidate = 3600;
+
+const PAGE_SIZE = 12;
+
+function pageHref(page: number, categoryId?: number) {
+  const params = new URLSearchParams();
+  if (categoryId) params.set("kategori", String(categoryId));
+  params.set("page", String(page));
+  return `/galeri?${params.toString()}`;
+}
+
 import GaleriClient from "./GaleriClient";
 import AnimatedSection from "@/components/ui/AnimatedSection";
 
@@ -13,10 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/galeri" },
 };
 
-async function getPhotos(page: number, categoryId?: number) {
-  const limit = 12;
-  const offset = (page - 1) * limit;
-
+async function getGallery(page: number, categoryId?: number) {
   let where = "";
   const params: unknown[] = [];
 
@@ -25,6 +32,16 @@ async function getPhotos(page: number, categoryId?: number) {
     params.push(categoryId);
   }
 
+  const totalRows = await query<{ total: number }>(
+    `SELECT COUNT(*) AS total FROM gallery_photos gp ${where}`,
+    params
+  );
+  const total =
+    Array.isArray(totalRows) && totalRows[0] ? Number(totalRows[0].total) : 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const offset = (currentPage - 1) * PAGE_SIZE;
+
   const photos = await query<GalleryPhoto & { category_name: string }>(
     `SELECT gp.*, gc.name as category_name 
      FROM gallery_photos gp 
@@ -32,10 +49,14 @@ async function getPhotos(page: number, categoryId?: number) {
      ${where} 
      ORDER BY gp.sort_order, gp.created_at DESC 
      LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
+    [...params, PAGE_SIZE, offset]
   );
 
-  return Array.isArray(photos) ? photos : [];
+  return {
+    photos: Array.isArray(photos) ? photos : [],
+    totalPages,
+    currentPage,
+  };
 }
 
 async function getCategories() {
@@ -54,7 +75,7 @@ export default async function GaleriPage({
   const params = await searchParams;
   const page = Number(params.page) || 1;
   const categoryId = params.kategori ? Number(params.kategori) : undefined;
-  const photos = await getPhotos(page, categoryId);
+  const { photos, totalPages, currentPage } = await getGallery(page, categoryId);
   const categories = await getCategories();
   const catList = Array.isArray(categories) ? categories : [];
 
@@ -92,6 +113,46 @@ export default async function GaleriPage({
       </AnimatedSection>
 
       <GaleriClient photos={photos} />
+
+      {totalPages > 1 && (
+        <AnimatedSection variant="fadeInUp" delay={0.15}>
+          <nav
+            className="flex justify-center items-center gap-2 mt-10"
+            aria-label="Navigasi halaman galeri"
+          >
+            {currentPage > 1 && (
+              <a
+                href={pageHref(currentPage - 1, categoryId)}
+                className="px-4 py-2 rounded-lg text-sm bg-gray-100 text-gray-600 hover:bg-gray-200"
+              >
+                Sebelumnya
+              </a>
+            )}
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <a
+                key={p}
+                href={pageHref(p, categoryId)}
+                aria-current={p === currentPage ? "page" : undefined}
+                className={`px-4 py-2 rounded-lg text-sm ${
+                  p === currentPage
+                    ? "bg-primary-700 text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                {p}
+              </a>
+            ))}
+            {currentPage < totalPages && (
+              <a
+                href={pageHref(currentPage + 1, categoryId)}
+                className="px-4 py-2 rounded-lg text-sm bg-gray-100 text-gray-600 hover:bg-gray-200"
+              >
+                Berikutnya
+              </a>
+            )}
+          </nav>
+        </AnimatedSection>
+      )}
     </div>
   );
 }
