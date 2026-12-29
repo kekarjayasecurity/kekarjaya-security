@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile, stat } from "fs/promises";
+import { readFile } from "fs/promises";
 import path from "path";
-import { getUploadDir } from "@/lib/upload-config";
+import { findUploadFile } from "@/lib/upload-config";
 
 const ALLOWED_EXTENSIONS = new Set([".jpeg", ".jpg", ".png", ".gif", ".webp"]);
 
@@ -29,14 +29,12 @@ export async function GET(
     return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
   }
 
-  const filepath = path.join(getUploadDir(), decodedFilename);
+  const filepath = await findUploadFile(decodedFilename);
+  if (!filepath) {
+    return NextResponse.json({ error: "File not found" }, { status: 404 });
+  }
 
   try {
-    const fileStat = await stat(filepath);
-    if (!fileStat.isFile()) {
-      return NextResponse.json({ error: "Not a file" }, { status: 404 });
-    }
-
     const data = await readFile(filepath);
     const contentType = CONTENT_TYPES[ext] || "application/octet-stream";
 

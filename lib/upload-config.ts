@@ -71,6 +71,28 @@ export async function deleteUploadedFile(filename: string): Promise<void> {
   await removeQuietly(path.join(getUploadBackupDir(), bare));
 }
 
+/**
+ * Locate an uploaded file: the upload dir first, then the persistent backup.
+ * The backup fallback keeps files servable even when the startup sync could
+ * not restore them into the (freshly deployed) upload dir.
+ */
+export async function findUploadFile(filename: string): Promise<string | null> {
+  const bare = bareFilename(filename);
+  const candidates = [
+    path.join(getUploadDir(), bare),
+    path.join(getUploadBackupDir(), bare),
+  ];
+  for (const filepath of candidates) {
+    try {
+      const info = await stat(filepath);
+      if (info.isFile()) return filepath;
+    } catch (err: unknown) {
+      if (!isMissingError(err)) throw err;
+    }
+  }
+  return null;
+}
+
 async function listFileSizes(dir: string): Promise<Map<string, number>> {
   const sizes = new Map<string, number>();
   let entries: string[];
