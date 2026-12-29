@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { query } from "@/lib/db";
 import type { GalleryPhoto } from "@/types";
 import { revalidateContentType } from "@/lib/revalidation";
+import { parseYouTubeId } from "@/lib/youtube";
 
 export async function GET() {
   try {
@@ -19,15 +20,23 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { title, filename, category_id, sort_order } = await request.json();
+    const { title, filename, category_id, sort_order, youtube_url } = await request.json();
 
-    if (!filename) {
-      return NextResponse.json({ error: "File wajib diupload" }, { status: 400 });
+    const youtubeId = youtube_url ? parseYouTubeId(String(youtube_url)) : null;
+
+    if (!filename && !youtubeId) {
+      return NextResponse.json(
+        { error: "File wajib diupload atau isi URL YouTube yang valid" },
+        { status: 400 }
+      );
+    }
+    if (youtube_url && !youtubeId) {
+      return NextResponse.json({ error: "URL YouTube tidak valid" }, { status: 400 });
     }
 
     await query(
-      "INSERT INTO gallery_photos (title, filename, category_id, sort_order) VALUES (?, ?, ?, ?)",
-      [title || null, filename, category_id || null, sort_order || 0]
+      "INSERT INTO gallery_photos (title, filename, youtube_id, category_id, sort_order) VALUES (?, ?, ?, ?, ?)",
+      [title || null, filename || null, youtubeId, category_id || null, sort_order || 0]
     );
 
     await revalidateContentType("gallery_photos");

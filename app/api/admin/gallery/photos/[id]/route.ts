@@ -29,7 +29,7 @@ export async function DELETE(
     const { id } = await params;
     const photo = await query<GalleryPhoto>("SELECT filename FROM gallery_photos WHERE id = ?", [id]);
 
-    if (Array.isArray(photo) && photo[0]) {
+    if (Array.isArray(photo) && photo[0]?.filename) {
       await deleteUploadedFile(photo[0].filename);
     }
 
