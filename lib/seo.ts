@@ -29,10 +29,12 @@ export const SITE_KEYWORDS = [
 ];
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
-    /\/+$/,
-    ""
-  );
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000")
+    .trim()
+    .replace(/\/+$/, "");
+  // Accept scheme-less values like "kekarjaya-security.co.id" so a
+  // misconfigured env var cannot crash the build (new URL metadataBase).
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
 }
 
 /** Resolve a possibly-relative path (e.g. `/api/uploads/x.jpg`) to an absolute URL. */
