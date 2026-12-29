@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile } from "fs/promises";
 import path from "path";
-import { getUploadDir, ensureUploadDir, getUploadUrl } from "@/lib/upload-config";
+import { getUploadDir, ensureUploadDir, getUploadUrl, backupUploadedFile } from "@/lib/upload-config";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -39,6 +39,12 @@ export async function POST(request: NextRequest) {
     const filepath = path.join(uploadDir, filename);
     const buffer = Buffer.from(await file.arrayBuffer());
     await writeFile(filepath, buffer);
+    try {
+      // Mirror the file outside the app folder so it survives redeploys.
+      await backupUploadedFile(filename);
+    } catch (err) {
+      console.error(`[uploads] failed to back up ${filename}:`, err);
+    }
     filenames.push(filename);
   }
 

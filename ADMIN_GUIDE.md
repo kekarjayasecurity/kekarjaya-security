@@ -17,6 +17,7 @@ Panduan ini menjelaskan cara menggunakan Admin Panel Kekar Jaya Security untuk m
 9. [Klien](#klien)
 10. [Pesan Kontak](#pesan-kontak)
 11. [Tips Umum](#tips-umum)
+12. [Deploy Website (Hostinger hPanel)](#deploy-website-hostinger-hpanel)
 
 ---
 
@@ -431,6 +432,54 @@ Saat mengedit halaman, klik tombol **Preview** untuk melihat tampilan website se
 | Klien | 🏢 | Kelola daftar klien |
 | Pesan | ✉️ | Lihat pesan kontak |
 | Keluar | 🚪 | Logout dari admin panel |
+
+---
+
+## Deploy Website (Hostinger hPanel)
+
+Website ini dideploy lewat integrasi Git di hPanel (push ke Git → hPanel menarik kode terbaru, build, lalu me-restart aplikasi).
+
+### Masalah: File Upload Hilang Saat Deploy
+
+Setiap kali deploy dijalankan, seluruh file aplikasi diganti dengan kode terbaru dari Git — termasuk folder `public/uploads` yang berisi semua foto/gambar yang telah diupload. Karena file upload tidak ada di Git, mereka terhapus setiap deploy.
+
+### Solusi: Backup Otomatis
+
+Sistem sekarang menjaga file upload secara otomatis:
+
+1. **Saat upload** — setiap gambar yang diupload langsung disalin ke folder backup di luar folder aplikasi: `~/uploads-backup`
+2. **Saat deploy selesai** — begitu aplikasi dinyalakan ulang oleh hPanel, semua file dari folder backup disalin kembali ke `public/uploads` secara otomatis
+3. **Saat gambar dihapus** — salinan di folder backup juga ikut dihapus, sehingga gambar yang sudah dihapus tidak muncul kembali setelah deploy
+
+Jadi setelah pengaturan awal di bawah, Anda **tidak perlu lagi copy paste manual** file upload setiap kali deploy.
+
+### Pengaturan Awal (SEKALI SAJA — WAJIB)
+
+Langkah ini harus dilakukan **sebelum deploy pertama kali** yang menyertakan fitur ini, karena deploy tersebut akan menghapus file upload yang ada sekarang:
+
+1. Login SSH ke server Hostinger (detail login ada di hPanel → **SSH Access**)
+2. Masuk ke folder aplikasi — path lengkapnya terlihat di hPanel → Node.js → **Application root directory**, contohnya:
+
+   ```
+   cd /home/u123456789/domains/kekarjayasecurity.com/app
+   ```
+
+3. Salin file upload yang ada sekarang ke folder backup:
+
+   ```
+   mkdir -p ~/uploads-backup
+   cp -a public/uploads/. ~/uploads-backup/
+   ```
+
+4. Selesai. Push kode terbaru dan jalankan deploy seperti biasa.
+
+> **Tips:** Sebaiknya juga simpan satu salinan file upload di komputer lokal (unduh folder `public/uploads` via SFTP/File Manager) sebagai cadangan di luar server.
+
+### Catatan Teknis
+
+- Lokasi folder backup bisa diubah lewat variabel environment `UPLOAD_BACKUP_DIR` di pengaturan Node.js pada hPanel (berganti jika ada beberapa aplikasi dalam satu akun hosting)
+- Jika terjadi masalah dengan backup, aplikasi tetap berjalan normal — hanya saja file baru tidak akan tersalin sampai masalahnya diperbaiki. Cek log aplikasi di hPanel untuk pesan `[uploads]`
+- Jumlah file yang dipulihkan setiap kali aplikasi menyala tercatat di log dengan format: `[uploads] restored X file(s) from backup`
 
 ---
 
