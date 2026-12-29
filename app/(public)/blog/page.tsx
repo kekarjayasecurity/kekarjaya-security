@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
 
@@ -5,6 +6,13 @@ export const revalidate = 3600;
 import type { BlogPost, BlogCategory } from "@/types";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/ui/AnimatedSection";
 import { getImageUrl } from "@/lib/image-url";
+
+export const metadata: Metadata = {
+  title: "Blog & Artikel Keamanan",
+  description:
+    "Blog PT Kekar Jaya Security: artikel, tips, dan informasi terkini seputar jasa security, pengamanan aset, dan dunia keamanan dari tim profesional kami.",
+  alternates: { canonical: "/blog" },
+};
 
 async function getPosts(page: number, categoryId?: number) {
   const limit = 9;

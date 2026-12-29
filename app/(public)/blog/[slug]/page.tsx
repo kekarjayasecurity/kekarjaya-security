@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { query, queryOne } from "@/lib/db";
@@ -6,8 +8,9 @@ export const revalidate = 3600;
 import type { BlogPost } from "@/types";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/ui/AnimatedSection";
 import { getImageUrl } from "@/lib/image-url";
+import { SITE_NAME, absoluteUrl } from "@/lib/seo";
 
-async function getPost(slug: string) {
+const getPost = cache(async (slug: string) => {
   try {
     return await queryOne<(BlogPost & { category_name: string })>(
       `SELECT bp.*, bc.name as category_name 
@@ -19,7 +22,7 @@ async function getPost(slug: string) {
   } catch {
     return null;
   }
-}
+});
 
 async function getRelatedPosts(categoryId: number | null, excludeId: number) {
   if (!categoryId) return [];
@@ -39,6 +42,35 @@ async function getRelatedPosts(categoryId: number | null, excludeId: number) {
   }
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPost(slug);
+
+  if (!post) return {};
+
+  const description =
+    post.excerpt ||
+    `Artikel "${post.title}" dari blog ${SITE_NAME} — tips dan informasi seputar jasa security dan keamanan.`;
+
+  return {
+    title: post.title,
+    description,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description,
+      publishedTime: post.published_at || undefined,
+      modifiedTime: post.updated_at || undefined,
+      images: post.thumbnail ? [getImageUrl(post.thumbnail)] : undefined,
+    },
+  };
+}
+
 export default async function BlogDetailPage({
   params,
 }: {
@@ -51,8 +83,40 @@ export default async function BlogDetailPage({
 
   const related = await getRelatedPosts(post.category_id, post.id);
 
+  const articleJsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt || undefined,
+    image: post.thumbnail
+      ? absoluteUrl(getImageUrl(post.thumbnail))
+      : absoluteUrl("/images/logo.png"),
+    datePublished: post.published_at || undefined,
+    dateModified: post.updated_at || undefined,
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      logo: {
+        "@type": "ImageObject",
+        url: absoluteUrl("/images/logo.png"),
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": absoluteUrl(`/blog/${post.slug}`),
+    },
+  });
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: articleJsonLd }}
+      />
       <AnimatedSection variant="fadeInUp">
         <Link
           href="/blog"

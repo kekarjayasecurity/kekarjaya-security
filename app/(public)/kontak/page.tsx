@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { queryOne } from "@/lib/db";
 import type { Page } from "@/types";
 import KontakClient from "./KontakClient";
+import { getContactInfo } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -9,6 +11,19 @@ interface ContactSection {
   phone?: string;
   email?: string;
   map_url?: string;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const contact = await getContactInfo();
+  const details = [contact.address, contact.phone, contact.email]
+    .filter(Boolean)
+    .join(" · ");
+
+  return {
+    title: "Kontak Kami",
+    description: `Hubungi PT Kekar Jaya Security untuk konsultasi dan penawaran jasa security profesional${details ? ` — ${details}` : ""}.`,
+    alternates: { canonical: "/kontak" },
+  };
 }
 
 async function getKontakPage() {

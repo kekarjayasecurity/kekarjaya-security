@@ -1,18 +1,47 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { queryOne } from "@/lib/db";
 import type { Service } from "@/types";
 import AnimatedSection from "@/components/ui/AnimatedSection";
 import { getImageUrl } from "@/lib/image-url";
+import { SITE_NAME } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-async function getService(slug: string) {
+const getService = cache(async (slug: string) => {
   try {
     return await queryOne<Service>("SELECT * FROM services WHERE slug = ?", [slug]);
   } catch {
     return null;
   }
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const service = await getService(slug);
+
+  if (!service) return {};
+
+  const description =
+    service.description ||
+    `Layanan ${service.title} profesional dari ${SITE_NAME}. Hubungi kami untuk konsultasi dan penawaran.`;
+
+  return {
+    title: `Jasa ${service.title}`,
+    description,
+    alternates: { canonical: `/layanan/${service.slug}` },
+    openGraph: {
+      title: `Jasa ${service.title} | ${SITE_NAME}`,
+      description,
+      images: service.image_url ? [getImageUrl(service.image_url)] : undefined,
+    },
+  };
 }
 
 export default async function LayananDetailPage({ params }: { params: Promise<{ slug: string }> }) {
