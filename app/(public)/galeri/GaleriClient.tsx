@@ -5,6 +5,7 @@ import type { GalleryPhoto } from "@/types";
 import { StaggerContainer, StaggerItem } from "@/components/ui/AnimatedSection";
 import { getIconPath } from "@/lib/icons";
 import { getImageUrl } from "@/lib/image-url";
+import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from "@/lib/youtube";
 
 export default function GaleriClient({
   photos,
@@ -36,13 +37,20 @@ export default function GaleriClient({
           <StaggerItem key={photo.id}>
             <button
               onClick={() => openLightbox(index)}
-              className="aspect-square bg-gray-200 rounded-lg overflow-hidden hover:opacity-80 transition-opacity w-full"
+              className="relative aspect-square bg-gray-200 rounded-lg overflow-hidden hover:opacity-80 transition-opacity w-full"
             >
               <img
-                src={getImageUrl(photo.filename)}
+                src={photo.youtube_id ? getYouTubeThumbnailUrl(photo.youtube_id) : getImageUrl(photo.filename)}
                 alt={photo.title || ""}
                 className="w-full h-full object-cover"
               />
+              {photo.youtube_id && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+                  <svg className="w-12 h-12 text-white" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={getIconPath("play")!} />
+                  </svg>
+                </span>
+              )}
             </button>
           </StaggerItem>
         ))}
@@ -79,12 +87,29 @@ export default function GaleriClient({
             </button>
           )}
 
-          <img
-            src={getImageUrl(photos[lightboxIndex].filename)}
-            alt={photos[lightboxIndex].title || ""}
-            className="max-w-[90vw] max-h-[85vh] object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {photos[lightboxIndex].youtube_id ? (
+            <div
+              className="w-[90vw] max-w-5xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                <iframe
+                  src={`${getYouTubeEmbedUrl(photos[lightboxIndex].youtube_id)}?autoplay=1`}
+                  title={photos[lightboxIndex].title || "Video YouTube"}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          ) : (
+            <img
+              src={getImageUrl(photos[lightboxIndex].filename)}
+              alt={photos[lightboxIndex].title || ""}
+              className="max-w-[90vw] max-h-[85vh] object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
 
           {lightboxIndex < photos.length - 1 && (
             <button

@@ -64,7 +64,8 @@ export interface GalleryCategory {
 export interface GalleryPhoto {
   id: number;
   title: string | null;
-  filename: string;
+  filename: string | null;
+  youtube_id: string | null;
   category_id: number | null;
   sort_order: number;
   created_at: string;

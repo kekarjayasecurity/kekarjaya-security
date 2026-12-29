@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS `gallery_categories` (
 CREATE TABLE IF NOT EXISTS `gallery_photos` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `title` VARCHAR(255),
-  `filename` VARCHAR(255) NOT NULL,
+  `filename` VARCHAR(255),
+  `youtube_id` VARCHAR(20),
   `category_id` INT,
   `sort_order` INT DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

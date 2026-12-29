@@ -39,6 +39,7 @@ export const ICON_REGISTRY: IconEntry[] = [
   { name: "user-circle", label: "User Circle", path: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" },
   { name: "clipboard-list-alt", label: "Clipboard List", path: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" },
   { name: "check", label: "Checkmark", path: "M5 13l4 4L19 7" },
+  { name: "play", label: "Play", path: "M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" },
 ];
 
 const ICON_MAP = new Map(ICON_REGISTRY.map((i) => [i.name, i]));
