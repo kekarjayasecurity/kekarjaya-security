@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { queryOne } from "@/lib/db";
 import { getImageUrl } from "@/lib/image-url";
 import type { Page } from "@/types";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Struktur Organisasi",
+  description:
+    "Struktur organisasi PT Kekar Jaya Security — susunan manajemen dan tim kami yang menjaga standar profesionalisme layanan jasa keamanan.",
+  alternates: { canonical: "/struktur-organisasi" },
+};
 
 async function getOrgPage() {
   try {

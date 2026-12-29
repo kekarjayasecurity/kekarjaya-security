@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { queryOne } from "@/lib/db";
 import { getIconPath } from "@/lib/icons";
-import type { Page } from "@/types";
+import { getContactInfo } from "@/lib/seo";
 
 const footerLinks = [
   { href: "/", label: "Beranda" },
@@ -14,25 +13,6 @@ const footerLinks = [
   { href: "/blog", label: "Blog" },
   { href: "/kontak", label: "Kontak" },
 ];
-
-interface ContactSection {
-  address?: string;
-  phone?: string;
-  email?: string;
-  map_url?: string;
-}
-
-async function getContactInfo(): Promise<ContactSection> {
-  try {
-    const page = await queryOne<Page>("SELECT * FROM pages WHERE slug = ?", ["kontak"]);
-    if (page && typeof page.sections === "string") {
-      page.sections = JSON.parse(page.sections);
-    }
-    return (page?.sections as { contact?: ContactSection } | null)?.contact || {};
-  } catch {
-    return {};
-  }
-}
 
 export default async function Footer() {
   const contact = await getContactInfo();

@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import { query } from "@/lib/db";
 import type { GalleryPhoto, GalleryCategory } from "@/types";
 
 export const revalidate = 3600;
 import GaleriClient from "./GaleriClient";
 import AnimatedSection from "@/components/ui/AnimatedSection";
+
+export const metadata: Metadata = {
+  title: "Galeri Dokumentasi",
+  description:
+    "Galeri dokumentasi kegiatan dan personel PT Kekar Jaya Security — bukti kinerja layanan jasa keamanan profesional kami di berbagai lokasi klien.",
+  alternates: { canonical: "/galeri" },
+};
 
 async function getPhotos(page: number, categoryId?: number) {
   const limit = 12;

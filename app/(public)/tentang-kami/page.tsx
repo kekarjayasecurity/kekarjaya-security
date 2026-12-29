@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { queryOne, query } from "@/lib/db";
 
 export const revalidate = 3600;
 import type { Page, OrganizationMember } from "@/types";
 import TentangKamiClient from "./TentangKamiClient";
+
+export const metadata: Metadata = {
+  title: "Tentang Kami",
+  description:
+    "Mengenal PT Kekar Jaya Security (Kekarjaya Security) — perusahaan jasa keamanan profesional yang berpengalaman sejak 2006 dengan personel security terlatih, bersertifikat, dan terpercaya.",
+  alternates: { canonical: "/tentang-kami" },
+};
 
 async function getPage() {
   try {

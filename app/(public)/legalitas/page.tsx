@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { queryOne } from "@/lib/db";
 
 export const revalidate = 3600;
 import type { Page } from "@/types";
 import LegalitasClient from "./LegalitasClient";
+
+export const metadata: Metadata = {
+  title: "Legalitas & Izin Usaha",
+  description:
+    "Legalitas dan izin usaha resmi PT Kekar Jaya Security — bukti bahwa kami adalah perusahaan jasa keamanan profesional yang beroperasi secara legal dan terpercaya.",
+  alternates: { canonical: "/legalitas" },
+};
 
 async function getPage() {
   try {
